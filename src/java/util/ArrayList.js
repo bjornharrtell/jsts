@@ -1,5 +1,6 @@
 import Collection from './Collection.js'
 import IndexOutOfBoundsException from '../lang/IndexOutOfBoundsException.js'
+import IllegalStateException from '../lang/IllegalStateException.js'
 import List from './List.js'
 import NoSuchElementException from './NoSuchElementException.js'
 
@@ -87,11 +88,13 @@ class Iterator {
   constructor(arrayList) {
     this.arrayList = arrayList
     this.position = 0
+    this.canRemove = false
   }
 
   next() {
     if (this.position === this.arrayList.size())
       throw new NoSuchElementException()
+    this.canRemove = true
     return this.arrayList.get(this.position++)
   }
 
@@ -104,6 +107,8 @@ class Iterator {
   }
 
   remove() {
-    this.arrayList.remove(this.arrayList.get(this.position))
+    if (!this.canRemove) throw new IllegalStateException()
+    this.arrayList.array.splice(--this.position, 1)
+    this.canRemove = false
   }
 }
