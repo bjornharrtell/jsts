@@ -42,6 +42,9 @@ export default class TaggedLineString {
   getParentCoordinates() {
     return this._parentLine.getCoordinates()
   }
+  getComponentPoint() {
+    return this.getParentCoordinates()[1]
+  }
   getMinimumSize() {
     return this._minimumSize
   }

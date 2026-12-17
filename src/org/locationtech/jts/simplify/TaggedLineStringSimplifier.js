@@ -12,9 +12,11 @@ export default class TaggedLineStringSimplifier {
     this._line = null
     this._linePts = null
     this._distanceTolerance = 0.0
-    const inputIndex = arguments[0], outputIndex = arguments[1]
+    this._jumpChecker = null
+    const inputIndex = arguments[0], outputIndex = arguments[1], jumpChecker = arguments[2]
     this._inputIndex = inputIndex
     this._outputIndex = outputIndex
+    this._jumpChecker = jumpChecker
   }
   static isInLineSection(line, sectionIndex, seg) {
     if (seg.getParent() !== line.getParent()) return false
@@ -60,6 +62,7 @@ export default class TaggedLineStringSimplifier {
     sectionIndex[0] = i
     sectionIndex[1] = j
     if (this.hasBadIntersection(this._line, sectionIndex, candidateSeg)) isValidToSimplify = false
+    if (isValidToSimplify && this._jumpChecker.hasJump(this._line, i, j, candidateSeg)) isValidToSimplify = false
     if (isValidToSimplify) {
       const newSeg = this.flatten(i, j)
       this._line.addToResult(newSeg)

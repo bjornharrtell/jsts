@@ -39,6 +39,9 @@ export default class RayCrossingCounter {
       return counter.getLocation()
     }
   }
+  getCount() {
+    return this._crossingCount
+  }
   getLocation() {
     if (this._isPointOnSegment) return Location.BOUNDARY
     if (this._crossingCount % 2 === 1) 

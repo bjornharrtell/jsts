@@ -45,7 +45,7 @@ class LineStringTransformer extends GeometryTransformer {
     this._linestringMap = linestringMap
   }
   transformCoordinates(coords, parent) {
-    if (coords.size() === 0) return null
+    if (coords.size() === 0) return this.createCoordinateSequence([])
     if (parent instanceof LineString) {
       const taggedLine = this._linestringMap.get(parent)
       return this.createCoordinateSequence(taggedLine.getResultCoordinates())
