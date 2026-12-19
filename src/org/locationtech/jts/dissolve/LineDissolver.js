@@ -15,6 +15,7 @@ export default class LineDissolver {
   static constructor_() {
     this._result = null
     this._factory = null
+    this._inputFactory = null
     this._graph = null
     this._lines = new ArrayList()
     this._nodeEdgeStack = new Stack()
@@ -66,7 +67,9 @@ export default class LineDissolver {
       if (MarkHalfEdge.isMarked(e)) continue
       this.process(e)
     }
-    this._result = this._factory.buildGeometry(this._lines)
+    // With no linear components, use the input factory for the empty result.
+    const factory = this._factory || this._inputFactory
+    this._result = factory.buildGeometry(this._lines)
   }
   buildLines() {
     while (!this._nodeEdgeStack.empty()) {
@@ -78,36 +81,31 @@ export default class LineDissolver {
   add() {
     if (arguments[0] instanceof Geometry) {
       const geometry = arguments[0]
-      geometry.apply(new (class {
-        get interfaces_() {
-          return [GeometryComponentFilter]
+      if (this._inputFactory === null) this._inputFactory = geometry.getFactory()
+      geometry.apply({
+        interfaces_: [GeometryComponentFilter],
+        filter: component => {
+          if (component instanceof LineString) this.addLineString(component)
         }
-        filter(component) {
-          if (component instanceof LineString) 
-            this.add(component)
-          
-        }
-      })())
+      })
     } else if (hasInterface(arguments[0], Collection)) {
       const geometries = arguments[0]
       for (let i = geometries.iterator(); i.hasNext(); ) {
         const geometry = i.next()
         this.add(geometry)
       }
-    } else if (arguments[0] instanceof LineString) {
-      const lineString = arguments[0]
-      if (this._factory === null) 
-        this._factory = lineString.getFactory()
-      
-      const seq = lineString.getCoordinateSequence()
-      let doneStart = false
-      for (let i = 1; i < seq.size(); i++) {
-        const e = this._graph.addEdge(seq.getCoordinate(i - 1), seq.getCoordinate(i))
-        if (e === null) continue
-        if (!doneStart) {
-          e.setStart()
-          doneStart = true
-        }
+    }
+  }
+  addLineString(lineString) {
+    if (this._factory === null) this._factory = lineString.getFactory()
+    const seq = lineString.getCoordinateSequence()
+    let doneStart = false
+    for (let i = 1; i < seq.size(); i++) {
+      const e = this._graph.addEdge(seq.getCoordinate(i - 1), seq.getCoordinate(i))
+      if (e === null) continue
+      if (!doneStart) {
+        e.setStart()
+        doneStart = true
       }
     }
   }
@@ -141,7 +139,7 @@ export default class LineDissolver {
       e = eNext
       MarkHalfEdge.markBoth(e)
     }
-    line.add(e.dest().clone(), false)
+    line.add(e.dest().copy(), false)
     this.stackEdges(e.sym())
     this.addLine(line)
   }

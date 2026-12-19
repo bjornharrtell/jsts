@@ -1,11 +1,12 @@
-import HashMap from '../../../../java/util/HashMap.js'
+import TreeMap from '../../../../java/util/TreeMap.js'
 import HalfEdge from './HalfEdge.js'
 export default class EdgeGraph {
   constructor() {
     EdgeGraph.constructor_.apply(this, arguments)
   }
   static constructor_() {
-    this._vertexMap = new HashMap()
+    // Match endpoints by Coordinate.compareTo (XY), not object identity.
+    this._vertexMap = new TreeMap()
   }
   static isValidEdge(orig, dest) {
     const cmp = dest.compareTo(orig)
