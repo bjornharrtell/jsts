@@ -78,6 +78,14 @@ export default class ArrayList extends List {
     return false
   }
 
+  removeAll(c) {
+    if (c.isEmpty()) return false
+    const removed = new Set(c.toArray())
+    const oldSize = this.size()
+    this.array = this.array.filter(e => !removed.has(e))
+    return this.size() !== oldSize
+  }
+
   [Symbol.iterator]() {
     return this.array.values()
   }
